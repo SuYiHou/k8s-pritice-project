@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-app-deployment
+spec:
+  replicas: 2 # 部署两个副本以保证高可用
+  selector:
+    matchLabels:
+      app: todo-app
+  template:
+    metadata:
+      labels:
+        app: todo-app
+    spec:
+      containers:
+        - name: todo-app
+          # 把这里的镜像地址换成你自己的 ECR 镜像地址
+          image: "931097096809.dkr.ecr.us-east-1.amazonaws.com/todo-app:latest"
+          ports:
+            - containerPort: 8080
+          envFrom: # 从 ConfigMap 和 Secret 导入环境变量
+            - configMapRef:
+                name: todo-app-config
+            - secretRef:
+                name: db-credentials
+          # 关键的健康检查
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 10

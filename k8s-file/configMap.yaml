@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-app-config
+data:
+  # MySQL JDBC URL 格式
+  DB_URL: "jdbc:mysql://todo-db.c09288sw08hz.us-east-1.rds.amazonaws.com:3306/todoapp"
+  DB_USER: "admin"
